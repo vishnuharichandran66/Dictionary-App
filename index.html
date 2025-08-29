@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dictionary App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, Arial, sans-serif;
+      background: #0b1220;
+      color: #e6eefc;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      width: 100%;
+      background: #121a2b;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.4);
+    }
+    h1 {
+      text-align: center;
+      margin: 0 0 20px;
+      font-size: 26px;
+      color: #6ee7b7;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #273351;
+      background: #0f1830;
+      color: #e6eefc;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background: #6ee7b7;
+      color: #0b1220;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #47cfa1; }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #0f1830;
+      border: 1px solid #273351;
+    }
+    .word {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .phonetic {
+      font-size: 14px;
+      color: #9fb0d9;
+      margin-bottom: 12px;
+    }
+    .meaning {
+      margin-bottom: 8px;
+    }
+    .example {
+      font-style: italic;
+      color: #ffd166;
+    }
+    audio { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📘 Dictionary App</h1>
+    <div class="search-box">
+      <input type="text" id="wordInput" placeholder="Enter a word..." />
+      <button onclick="searchWord()">Search</button>
+    </div>
+    <div class="result" id="result">Type a word and press Search...</div>
+  </div>
+
+  <script>
+    async function searchWord() {
+      const word = document.getElementById("wordInput").value.trim();
+      const resultDiv = document.getElementById("result");
+      if (!word) {
+        resultDiv.innerHTML = "⚠️ Please enter a word.";
+        return;
+      }
+
+      resultDiv.innerHTML = "⏳ Searching...";
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+        if (!res.ok) throw new Error("Word not found");
+        const data = await res.json();
+
+        const entry = data[0];
+        const meaning = entry.meanings[0].definitions[0].definition;
+        const example = entry.meanings[0].definitions[0].example || "No example available.";
+        const phonetic = entry.phonetic || (entry.phonetics[0] ? entry.phonetics[0].text : "");
+        const audio = entry.phonetics.find(p => p.audio)?.audio;
+
+        resultDiv.innerHTML = `
+          <div class="word">${entry.word}</div>
+          <div class="phonetic">${phonetic}</div>
+          <div class="meaning">👉 ${meaning}</div>
+          <div class="example">💡 Example: ${example}</div>
+          ${audio ? `<audio controls src="${audio}"></audio>` : ""}
+        `;
+      } catch (err) {
+        resultDiv.innerHTML = "❌ Word not found. Try another.";
+      }
+    }
+
+    // Press Enter to search
+    document.getElementById("wordInput")
+      .addEventListener("keypress", e => { if (e.key === "Enter") searchWord(); });
+  </script>
+</body>
+</html>
